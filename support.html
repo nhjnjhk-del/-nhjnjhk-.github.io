@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SporeCore — Чат-бот поддержки</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #050b0a; font-family: 'Segoe UI', 'Inter', sans-serif; color: #e0f2e9; overflow-x: hidden; }
+        .container { max-width: 1300px; margin: 0 auto; padding: 0 25px; }
+        
+        header { padding: 15px 0; border-bottom: 1px solid #2ecc7133; background: rgba(5,11,10,0.95); backdrop-filter: blur(12px); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; }
+        main { margin-top: 90px; margin-bottom: 30px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #bef264, #2ecc71); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { background: none; border: none; color: #cde6dc; font-weight: 500; font-size: 1rem; cursor: pointer; padding: 8px 16px; font-family: inherit; transition: 0.2s; }
+        .dropbtn:hover { color: #2ecc71; }
+        .dropdown-content { display: none; position: absolute; background: #0b1712; min-width: 180px; border-radius: 20px; border: 1px solid #2ecc71; z-index: 1; top: 35px; left: 0; box-shadow: 0 8px 16px rgba(0,0,0,0.5); }
+        .dropdown-content a { color: #e0f2e9; padding: 12px 20px; text-decoration: none; display: block; transition: 0.2s; border-radius: 20px; }
+        .dropdown-content a:hover { background: #1f3a2e; color: #2ecc71; }
+        .dropdown:hover .dropdown-content { display: block; }
+        @media (max-width: 768px) { .dropdown-content { position: static; display: none; background: #0b1712; margin-top: 10px; width: 100%; } .dropdown.active .dropdown-content { display: block; } .dropbtn { width: 100%; text-align: left; } }
+        
+        nav ul { display: flex; gap: 25px; list-style: none; flex-wrap: wrap; align-items: center; }
+        nav ul li a { text-decoration: none; color: #cde6dc; font-weight: 500; transition: 0.2s; }
+        nav ul li a:hover { color: #2ecc71; }
+        
+        .btn-outline { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1.5px solid #2ecc71; color: #2ecc71; padding: 8px 22px; border-radius: 40px; text-decoration: none; transition: 0.2s; }
+        .btn-outline:hover { background: rgba(46,204,113,0.1); transform: scale(1.02); }
+        
+        /* Стили чата */
+        .chat-container { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 20px; }
+        .chat-box { flex: 2; background: #0b1712; border-radius: 28px; border: 1px solid #2ecc7133; overflow: hidden; display: flex; flex-direction: column; height: 70vh; min-height: 500px; }
+        .chat-header { background: #11221c; padding: 20px; border-bottom: 1px solid #2ecc7133; display: flex; align-items: center; gap: 12px; }
+        .chat-header i { font-size: 2rem; color: #2ecc71; }
+        .chat-header h3 { color: #2ecc71; }
+        .chat-header p { font-size: 0.8rem; color: #8fbcac; margin-top: 4px; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .chat-messages::-webkit-scrollbar { width: 5px; }
+        .chat-messages::-webkit-scrollbar-track { background: #0c1814; border-radius: 10px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #2ecc71; border-radius: 10px; }
+        
+        .message { display: flex; gap: 12px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message-bot .message-avatar { width: 36px; height: 36px; background: #1f3a2e; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #2ecc71; flex-shrink: 0; }
+        .message-user { flex-direction: row-reverse; }
+        .message-user .message-avatar { background: #2ecc71; color: #0a120f; }
+        .message-content { max-width: 80%; background: #0f221a; padding: 12px 16px; border-radius: 20px; line-height: 1.5; font-size: 0.95rem; }
+        .message-user .message-content { background: #2ecc7122; border: 1px solid #2ecc71; }
+        .message-bot .message-content { background: #0d1915; border: 1px solid #1f3a2e; }
+        
+        .chat-options { padding: 20px; border-top: 1px solid #1f3a2e; background: #0d1915; }
+        .options-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .option-btn { background: #1a2a24; border: 1px solid #2ecc71; color: #e0f2e9; padding: 10px 18px; border-radius: 40px; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+        .option-btn:hover { background: #2ecc71; color: #0a120f; transform: scale(1.02); }
+        .back-btn { background: #1f3a2e; border-color: #ffaa55; color: #ffaa55; }
+        .back-btn:hover { background: #ffaa55; color: #0a120f; }
+        .operator-btn { background: #ff5555; border-color: #ff5555; color: white; }
+        .operator-btn:hover { background: #ff3333; transform: scale(1.02); }
+        
+        .info-panel { flex: 1; background: #0b1712; border-radius: 28px; border: 1px solid #2ecc7133; padding: 25px; height: fit-content; }
+        .info-panel h4 { color: #2ecc71; margin-bottom: 15px; }
+        .info-panel p { margin-bottom: 15px; line-height: 1.5; color: #b7dfce; }
+        .info-panel ul { margin-left: 20px; margin-bottom: 15px; }
+        .info-panel li { margin: 8px 0; color: #b7dfce; }
+        .quick-contact { margin-top: 20px; padding-top: 20px; border-top: 1px solid #1f3a2e; }
+        .quick-contact a { color: #2ecc71; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; margin: 5px 10px 5px 0; }
+        
+        footer { background: #07120e; margin-top: 40px; padding: 30px 0; text-align: center; border-top: 1px solid #1f3a2e; }
+        @media (max-width: 900px) { .chat-container { flex-direction: column; } .chat-box { height: 60vh; } }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container header-flex">
+        <div class="logo">SPORECORE</div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li class="dropdown">
+                    <button class="dropbtn">Сборки <i class="fas fa-chevron-down"></i></button>
+                    <div class="dropdown-content">
+                        <a href="gaming.html">Игровые</a>
+                        <a href="exclusive.html">Эксклюзивные</a>
+                        <a href="professional.html">Профессиональные</a>
+                    </div>
+                </li>
+                <li><a href="reviews.html">Отзывы</a></li>
+                <li><a href="promo.html">Акции</a></li>
+                <li><a href="about.html">О компании</a></li>
+                <li><a href="support.html" style="color:#2ecc71;">Поддержка</a></li>
+            </ul>
+        </nav>
+        <a href="order.html" class="btn-outline"><i class="fas fa-microchip"></i> Собрать ПК</a>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <h1 style="margin-top: 20px;">Техническая <span style="color:#2ecc71;">поддержка 24/7</span></h1>
+        <p style="margin-bottom: 20px;">Чат-бот поможет быстро решить типовые вопросы. Если нужна помощь человека — нажмите «Связаться с оператором».</p>
+        
+        <div class="chat-container">
+            <div class="chat-box">
+                <div class="chat-header">
+                    <i class="fas fa-robot"></i>
+                    <div>
+                        <h3>SporeCore Bot</h3>
+                        <p>Онлайн, отвечаю мгновенно</p>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Сообщения будут добавляться сюда -->
+                </div>
+                <div class="chat-options" id="chatOptions">
+                    <!-- Кнопки-варианты ответа будут здесь -->
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <h4><i class="fas fa-headset"></i> Связь с человеком</h4>
+                <p>Не нашли ответ? Напишите оператору напрямую:</p>
+                <div class="quick-contact">
+                    <a href="tel:88005553535"><i class="fas fa-phone-alt"></i> 8 (800) 555-35-35</a><br>
+                    <a href="https://wa.me/79991234567"><i class="fab fa-whatsapp"></i> WhatsApp</a><br>
+                    <a href="https://t.me/sporecore_support"><i class="fab fa-telegram"></i> Telegram</a><br>
+                    <a href="mailto:help@sporecore.ru"><i class="fas fa-envelope"></i> help@sporecore.ru</a>
+                </div>
+                <hr style="border-color: #2ecc7133; margin: 20px 0;">
+                <h4><i class="fas fa-clock"></i> График работы</h4>
+                <p>Операторы: ПН-ВС 9:00-22:00<br>Чат-бот: 24/7</p>
+                <h4 style="margin-top: 15px;"><i class="fas fa-shield-alt"></i> Гарантия</h4>
+                <p>На все сборки — 3 года. На комплектующие — до 5 лет.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer><div class="container"><p>© SporeCore — Техподдержка 24/7. Бот отвечает мгновенно!</p></div></footer>
+
+<script>
+    // Состояние диалога
+    let currentState = 'main'; // main, category, subcategory
+    let currentCategory = null;
+    let history = []; // стек для возврата назад
+    
+    // База знаний бота
+    const knowledgeBase = {
+        // Главное меню
+        mainMenu: [
+            { id: 'order', text: '📦 Оформление заказа и доставка' },
+            { id: 'build', text: '🛠️ Выбор и сборка ПК' },
+            { id: 'warranty', text: '🔧 Гарантия и возврат' },
+            { id: 'payment', text: '💰 Оплата и рассрочка' },
+            { id: 'tech', text: '💻 Технические проблемы' }
+        ],
+        
+        // Подвопросы для каждой категории
+        subquestions: {
+            order: {
+                title: 'Оформление заказа и доставка',
+                questions: [
+                    { id: 'order_status', text: 'Как отследить статус заказа?' },
+                    { id: 'delivery_time', text: 'Сколько идёт доставка?' },
+                    { id: 'delivery_cost', text: 'Стоимость доставки' },
+                    { id: 'pickup', text: 'Самовывоз из магазина' },
+                    { id: 'change_order', text: 'Можно ли изменить заказ после оформления?' }
+                ],
+                answers: {
+                    order_status: '✅ Статус заказа можно отследить в личном кабинете на сайте. Также мы присылаем SMS и email на каждом этапе: подтверждение, сборка, тестирование, отправка. Если у вас нет доступа к кабинету — напишите нам номер заказа в чат, и мы проверим.',
+                    delivery_time: '🚚 Доставка по Москве — 1-2 дня. По России — от 3 до 7 дней (СДЭК, Boxberry). В отдалённые регионы — до 10 дней. Срочная доставка за 1 день — +1500 ₽.',
+                    delivery_cost: '💰 Доставка по Москве бесплатная при заказе от 100 000 ₽. Меньше 100 000 ₽ — 990 ₽. По России — от 500 до 2500 ₽ в зависимости от региона и веса. Точную стоимость рассчитает менеджер после оформления заказа.',
+                    pickup: '🏢 Да, вы можете забрать заказ самовывозом из нашего шоурума по адресу: г. Москва, ул. Кибернетики, д. 42 (м. Курская). Режим работы: ежедневно 11:00-21:00. Заказы собирают за 1-3 дня. Оплата при получении или онлайн.',
+                    change_order: '📝 Да, изменить заказ можно до начала сборки. Позвоните нам по телефону 8 (800) 555-35-35 или напишите в чат. После начала сборки изменения могут быть платными.'
+                }
+            },
+            build: {
+                title: 'Выбор и сборка ПК',
+                questions: [
+                    { id: 'pick_pc', text: 'Как выбрать готовую сборку?' },
+                    { id: 'custom_build', text: 'Как заказать индивидуальную сборку?' },
+                    { id: 'compatibility', text: 'Как проверить совместимость компонентов?' },
+                    { id: 'upgrade', text: 'Можно ли апгрейдить ПК позже?' },
+                    { id: 'time', text: 'Сколько времени занимает сборка?' }
+                ],
+                answers: {
+                    pick_pc: '🎮 Для выбора готовой сборки определите свои задачи: игры (смотрите игровые сборки), работа/рендеринг (профессиональные), уникальный дизайн (эксклюзивные). Ориентируйтесь на видеокарту и процессор — они определяют 80% производительности.',
+                    custom_build: '🛠️ Чтобы заказать индивидуальную сборку, перейдите в раздел «Собрать ПК» (кнопка в меню) или оставьте заявку в чате. Наш инженер бесплатно подберёт компоненты под ваш бюджет и задачи. После согласования соберём и протестируем ПК за 2-5 дней.',
+                    compatibility: '🔧 Основные правила совместимости: 1) Сокет процессора должен совпадать с сокетом материнской платы. 2) Блок питания должен покрывать суммарное энергопотребление всех компонентов с запасом 20-30%. 3) Оперативная память должна быть того же поколения, что поддерживает материнская плата (DDR4 или DDR5). Наш конструктор на сайте автоматически проверяет совместимость!',
+                    upgrade: '✅ Да! Все наши сборки собираются с учётом апгрейда через 2-3 года. Мы используем материнские платы с запасом слотов и блоки питания с запасом мощности. Вы легко сможете заменить видеокарту, добавить ОЗУ или SSD.',
+                    time: '⏱️ Стандартная сборка занимает 2-4 дня. Эксклюзивные проекты с кастомной СВО или покраской — до 10 дней. Срочная сборка за 24 часа — +30% к стоимости.'
+                }
+            },
+            warranty: {
+                title: 'Гарантия и возврат',
+                questions: [
+                    { id: 'warranty_period', text: 'Какой срок гарантии?' },
+                    { id: 'warranty_conditions', text: 'Что входит в гарантию?' },
+                    { id: 'return', text: 'Можно ли вернуть компьютер?' },
+                    { id: 'repair', text: 'Ремонт по гарантии — сколько ждать?' },
+                    { id: 'damage', text: 'Что если компьютер повредился при доставке?' }
+                ],
+                answers: {
+                    warranty_period: '📜 Гарантия на сборку — 3 года. На комплектующие — от 1 года до 5 лет (зависит от производителя). Расширенная гарантия до 5 лет на весь ПК доступна за +4990 ₽.',
+                    warranty_conditions: '✅ Гарантия распространяется на все компоненты, кроме: механических повреждений, попадания жидкости, скачков напряжения, самостоятельного разгона, использования нештатных блоков питания.',
+                    return: '🔄 Да, вы можете вернуть компьютер в течение 14 дней по закону «О защите прав потребителей», если он не подошёл по характеристикам. Кастомные элементы (гравировка, покраска) возврату не подлежат, но мы идём навстречу.',
+                    repair: '🛠️ Срок ремонта по гарантии — до 14 дней. В 90% случаев устраняем проблемы за 3-5 дней. Предоставляем подменный ПК на время ремонта (по запросу).',
+                    damage: '📦 При обнаружении повреждений при получении — сразу откажитесь от приёмки и составьте акт с курьером. Мы отправим новый компьютер или вернём деньги в течение 3 дней.'
+                }
+            },
+            payment: {
+                title: 'Оплата и рассрочка',
+                questions: [
+                    { id: 'payment_methods', text: 'Какие способы оплаты?' },
+                    { id: 'installment', text: 'Рассрочка 0% — как оформить?' },
+                    { id: 'credit', text: 'Кредит — условия' },
+                    { id: 'card', text: 'Безопасно ли платить картой на сайте?' },
+                    { id: 'cash', text: 'Оплата наличными при получении' }
+                ],
+                answers: {
+                    payment_methods: '💳 Мы принимаем: банковские карты (Visa, Mastercard, МИР), Яндекс.Деньги, СБП, наличные при получении, рассрочку от Т-Банка и Альфа-Банка, криптовалюту (USDT/BTC).',
+                    installment: '📱 Оформить рассрочку 0% на 6 или 12 месяцев можно прямо на сайте. Выберите способ оплаты «Рассрочка» при оформлении заказа. Решение приходит за 2 минуты. Первоначальный взнос — 0 ₽.',
+                    credit: '🏦 Кредит от 5% годовых на срок до 36 месяцев. Сумма кредита — от 30 000 до 500 000 ₽. Нужен только паспорт. Решение за 5 минут. Подайте заявку через наш сайт или по телефону.',
+                    card: '✅ Да, оплата картой на нашем сайте полностью безопасна. Мы используем защищённое соединение (SSL). Платёжный шлюз — от Т-Банка. Ваши данные не сохраняются на сервере.',
+                    cash: '💰 Да, вы можете оплатить наличными при получении заказа. Курьер примет оплату или вы платите в шоуруме при самовывозе. Предоплата не требуется.'
+                }
+            },
+            tech: {
+                title: 'Технические проблемы',
+                questions: [
+                    { id: 'not_boot', text: 'Компьютер не включается' },
+                    { id: 'overheat', text: 'Перегрев / шумный кулер' },
+                    { id: 'bsod', text: 'Синий экран смерти (BSOD)' },
+                    { id: 'slow', text: 'Компьютер тормозит' },
+                    { id: 'bios', text: 'Как войти в BIOS / обновить драйверы' }
+                ],
+                answers: {
+                    not_boot: '🔌 Проверьте: 1) Кабель питания подключен к блоку питания и розетке. 2) Кнопка на блоке питания включена (положение I). 3) Все кабели внутри ПК плотно подключены (особенно 24-pin и 8-pin). 4) Оперативная память и видеокарта полностью вставлены в слоты. Если не помогло — вызовите мастера или обратитесь в гарантийный отдел.',
+                    overheat: '🌡️ Причины перегрева: пыль на радиаторах, слабое охлаждение, высохшая термопаста. Решение: 1) Почистите компьютер от пыли (баллончик со сжатым воздухом). 2) Проверьте обороты кулеров в BIOS. 3) В тяжелых случаях требуется замена термопасты. Обратитесь в сервисный центр по гарантии.',
+                    bsod: '💀 Синий экран чаще всего связан с драйверами или оперативной памятью. 1) Запомните код ошибки (например, MEMORY_MANAGEMENT). 2) Попробуйте запустить Windows в безопасном режиме (F8 при загрузке). 3) Обновите драйверы видеокарты. 4) Проверьте ОЗУ через встроенную утилиту Windows (mdsched). Если проблема повторяется — напишите в поддержку с фото экрана.',
+                    slow: '🐌 Причины тормозов: переполненный системный SSD, фоновые программы, вирусы, перегрев (троттлинг). Решение: 1) Очистите диск от мусора (Ccleaner). 2) Отключите автозагрузку ненужных программ (Диспетчер задач → Автозагрузка). 3) Проверьте температуру процессора. 4) Обновите драйверы и Windows. Для игр — снизьте настройки графики.',
+                    bios: '🔧 Для входа в BIOS нажимайте DEL, F2 или F12 при загрузке (до старта Windows). Там можно настроить приоритет загрузки, включить XMP профиль для ОЗУ, включить Secure Boot. Для обновления драйверов видеокарты скачайте последнюю версию с сайта NVIDIA или AMD.'
+                }
+            }
+        },
+        
+        // Ответы на кнопки "Назад" и переход к оператору
+        backResponse: 'Вы вернулись в главное меню. Выберите категорию вопроса.',
+        operatorResponse: '👨‍💼 Сейчас я передам вас оператору. Пожалуйста, опишите свою проблему одним сообщением, и наш специалист свяжется с вами в течение 5 минут в этом чате. Или позвоните по телефону 8 (800) 555-35-35 для срочных вопросов.',
+        notFoundResponse: 'Извините, я не понял ваш вопрос. Пожалуйста, выберите категорию из меню выше или свяжитесь с оператором.'
+    };
+    
+    let messagesContainer = document.getElementById('chatMessages');
+    let optionsContainer = document.getElementById('chatOptions');
+    
+    function addMessage(text, isUser = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'message-user' : 'message-bot'}`;
+        messageDiv.innerHTML = `
+            <div class="message-avatar"><i class="fas ${isUser ? 'fa-user' : 'fa-robot'}"></i></div>
+            <div class="message-content">${text}</div>
+        `;
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    function clearOptions() {
+        optionsContainer.innerHTML = '';
+    }
+    
+    function showMainMenu() {
+        currentState = 'main';
+        currentCategory = null;
+        clearOptions();
+        
+        // Кнопка оператора всегда доступна
+        const operatorBtn = document.createElement('button');
+        operatorBtn.className = 'option-btn operator-btn';
+        operatorBtn.innerHTML = '<i class="fas fa-headset"></i> Связаться с оператором';
+        operatorBtn.onclick = () => contactOperator();
+        optionsContainer.appendChild(operatorBtn);
+        
+        // Кнопки категорий
+        knowledgeBase.mainMenu.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = item.text;
+            btn.onclick = () => selectCategory(item.id);
+            optionsContainer.appendChild(btn);
+        });
+    }
+    
+    function selectCategory(categoryId) {
+        currentCategory = categoryId;
+        currentState = 'subcategory';
+        
+        // Сохраняем в историю для возврата
+        history.push('main');
+        
+        const category = knowledgeBase.subquestions[categoryId];
+        if (!category) return;
+        
+        addMessage(`📁 ${category.title}. Уточните, что именно вас интересует?`);
+        
+        clearOptions();
+        
+        // Кнопка "Назад в главное меню"
+        const backBtn = document.createElement('button');
+        backBtn.className = 'option-btn back-btn';
+        backBtn.innerHTML = '<i class="fas fa-arrow-left"></i> Назад в главное меню';
+        backBtn.onclick = () => goBack();
+        optionsContainer.appendChild(backBtn);
+        
+        // Кнопка оператора
+        const operatorBtn = document.createElement('button');
+        operatorBtn.className = 'option-btn operator-btn';
+        operatorBtn.innerHTML = '<i class="fas fa-headset"></i> Связаться с оператором';
+        operatorBtn.onclick = () => contactOperator();
+        optionsContainer.appendChild(operatorBtn);
+        
+        // Вопросы категории
+        category.questions.forEach(q => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = q.text;
+            btn.onclick = () => showAnswer(categoryId, q.id);
+            optionsContainer.appendChild(btn);
+        });
+    }
+    
+    function showAnswer(categoryId, questionId) {
+        const category = knowledgeBase.subquestions[categoryId];
+        if (!category) return;
+        
+        const answer = category.answers[questionId];
+        const questionText = category.questions.find(q => q.id === questionId)?.text || 'Вопрос';
+        
+        addMessage(questionText, true);
+        addMessage(answer || 'Извините, ответ на этот вопрос временно недоступен. Пожалуйста, свяжитесь с оператором.');
+        
+        // Сохраняем в историю
+        if (history[history.length - 1] !== 'answer') {
+            history.push('answer');
+        }
+        
+        clearOptions();
+        
+        // Кнопка "Назад к вопросам"
+        const backToQuestionsBtn = document.createElement('button');
+        backToQuestionsBtn.className = 'option-btn back-btn';
+        backToQuestionsBtn.innerHTML = '<i class="fas fa-arrow-left"></i> Назад к вопросам';
+        backToQuestionsBtn.onclick = () => backToQuestions(categoryId);
+        optionsContainer.appendChild(backToQuestionsBtn);
+        
+        // Кнопка "Назад в главное меню"
+        const backToMainBtn = document.createElement('button');
+        backToMainBtn.className = 'option-btn back-btn';
+        backToMainBtn.innerHTML = '<i class="fas fa-home"></i> В главное меню';
+        backToMainBtn.onclick = () => goBack();
+        optionsContainer.appendChild(backToMainBtn);
+        
+        // Кнопка оператора
+        const operatorBtn = document.createElement('button');
+        operatorBtn.className = 'option-btn operator-btn';
+        operatorBtn.innerHTML = '<i class="fas fa-headset"></i> Связаться с оператором';
+        operatorBtn.onclick = () => contactOperator();
+        optionsContainer.appendChild(operatorBtn);
+    }
+    
+    function backToQuestions(categoryId) {
+        const category = knowledgeBase.subquestions[categoryId];
+        if (!category) return;
+        
+        addMessage('Возвращаюсь к списку вопросов...');
+        
+        clearOptions();
+        
+        // Кнопка "Назад в главное меню"
+        const backBtn = document.createElement('button');
+        backBtn.className = 'option-btn back-btn';
+        backBtn.innerHTML = '<i class="fas fa-arrow-left"></i> Назад в главное меню';
+        backBtn.onclick = () => goBack();
+        optionsContainer.appendChild(backBtn);
+        
+        // Кнопка оператора
+        const operatorBtn = document.createElement('button');
+        operatorBtn.className = 'option-btn operator-btn';
+        operatorBtn.innerHTML = '<i class="fas fa-headset"></i> Связаться с оператором';
+        operatorBtn.onclick = () => contactOperator();
+        optionsContainer.appendChild(operatorBtn);
+        
+        // Вопросы категории
+        category.questions.forEach(q => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = q.text;
+            btn.onclick = () => showAnswer(categoryId, q.id);
+            optionsContainer.appendChild(btn);
+        });
+    }
+    
+    function goBack() {
+        history = [];
+        currentState = 'main';
+        currentCategory = null;
+        addMessage(knowledgeBase.backResponse);
+        showMainMenu();
+    }
+    
+    function contactOperator() {
+        addMessage('Связаться с оператором', true);
+        addMessage(knowledgeBase.operatorResponse);
+        
+        clearOptions();
+        
+        // Кнопка возврата
+        const backBtn = document.createElement('button');
+        backBtn.className = 'option-btn back-btn';
+        backBtn.innerHTML = '<i class="fas fa-arrow-left"></i> Назад в главное меню';
+        backBtn.onclick = () => goBack();
+        optionsContainer.appendChild(backBtn);
+        
+        // Кнопки быстрой связи
+        const callBtn = document.createElement('button');
+        callBtn.className = 'option-btn';
+        callBtn.innerHTML = '<i class="fas fa-phone-alt"></i> Позвонить 8 (800) 555-35-35';
+        callBtn.onclick = () => window.location.href = 'tel:88005553535';
+        optionsContainer.appendChild(callBtn);
+        
+        const whatsappBtn = document.createElement('button');
+        whatsappBtn.className = 'option-btn';
+        whatsappBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Написать в WhatsApp';
+        whatsappBtn.onclick = () => window.open('https://wa.me/79991234567', '_blank');
+        optionsContainer.appendChild(whatsappBtn);
+        
+        const telegramBtn = document.createElement('button');
+        telegramBtn.className = 'option-btn';
+        telegramBtn.innerHTML = '<i class="fab fa-telegram"></i> Написать в Telegram';
+        telegramBtn.onclick = () => window.open('https://t.me/sporecore_support', '_blank');
+        optionsContainer.appendChild(telegramBtn);
+    }
+    
+    // Инициализация чата
+    function initChat() {
+        addMessage('👋 Привет! Я бот поддержки SporeCore. Чем могу помочь?');
+        addMessage('Выберите категорию вопроса, и я постараюсь быстро найти ответ.');
+        showMainMenu();
+    }
+    
+    initChat();
+</script>
+</body>
+</html>

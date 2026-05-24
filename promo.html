@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SporeCore — Рекламная акция</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #050b0a; font-family: 'Segoe UI', 'Inter', sans-serif; color: #e0f2e9; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 25px; }
+        header { padding: 15px 0; border-bottom: 1px solid #2ecc7133; background: rgba(5,11,10,0.95); backdrop-filter: blur(12px); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; }
+        main { margin-top: 90px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #bef264, #2ecc71); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { background: none; border: none; color: #cde6dc; font-weight: 500; font-size: 1rem; cursor: pointer; padding: 8px 16px; font-family: inherit; }
+        .dropbtn:hover { color: #2ecc71; }
+        .dropdown-content { display: none; position: absolute; background: #0b1712; min-width: 180px; border-radius: 20px; border: 1px solid #2ecc71; top: 35px; left: 0; }
+        .dropdown-content a { color: #e0f2e9; padding: 12px 20px; text-decoration: none; display: block; }
+        .dropdown-content a:hover { background: #1f3a2e; color: #2ecc71; }
+        .dropdown:hover .dropdown-content { display: block; }
+        nav ul { display: flex; gap: 25px; list-style: none; align-items: center; }
+        nav ul li a { text-decoration: none; color: #cde6dc; font-weight: 500; }
+        nav ul li a:hover { color: #2ecc71; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; background: #2ecc71; color: #0a120f; padding: 12px 28px; border-radius: 40px; font-weight: 700; text-decoration: none; transition: 0.2s; border: none; cursor: pointer; }
+        .btn:hover { background: #27ae60; transform: scale(1.02); }
+        .promo-article { background: linear-gradient(135deg, #0a1a12, #06100c); border-radius: 40px; padding: 60px 40px; text-align: center; border: 2px solid #2ecc71; margin: 40px 0; box-shadow: 0 0 40px rgba(46,204,113,0.3); }
+        .promo-article h1 { font-size: 3rem; color: #2ecc71; margin-bottom: 20px; }
+        .discount { font-size: 4rem; font-weight: 800; color: #ff5555; margin: 20px 0; text-shadow: 0 0 20px #ff5555; }
+        .promo-list { text-align: left; display: inline-block; margin: 30px 0; }
+        .promo-list li { margin: 15px 0; }
+        footer { background: #07120e; margin-top: 60px; padding: 40px 0; text-align: center; }
+        @media (max-width: 700px) { .promo-article h1 { font-size: 2rem; } .discount { font-size: 2.5rem; } }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container header-flex">
+        <div class="logo">SPORECORE</div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li class="dropdown">
+                    <button class="dropbtn">Сборки <i class="fas fa-chevron-down"></i></button>
+                    <div class="dropdown-content">
+                        <a href="gaming.html">Игровые</a>
+                        <a href="exclusive.html">Эксклюзивные</a>
+                        <a href="professional.html">Профессиональные</a>
+                    </div>
+                </li>
+                <li><a href="reviews.html">Отзывы</a></li>
+                <li><a href="promo.html" style="color:#2ecc71;">Акции</a></li>
+                <li><a href="about.html">О компании</a></li>
+                <li><a href="support.html">Поддержка</a></li>
+            </ul>
+        </nav>
+        <a href="order.html" class="btn" style="background:#2ecc71; color:#0a120f;">Собрать ПК</a>
+    </div>
+</header>
+<main>
+    <div class="container">
+        <div class="promo-article">
+            <h1>-15% на все готовые ПК до 12.05.2025</h1>
+            <p>Надоело лагать в Warzone? Фризы в Стиме?</p>
+            <div class="discount">-15%</div>
+            <p>Получи готовую сборку:</p>
+            <ul class="promo-list">
+                <li>с заводской настройкой BIOS</li>
+                <li>с кабель-менеджментом «как у блогеров»</li>
+                <li>с гарантией 3 года</li>
+                <li><strong>В подарок:</strong> лицензионная Windows + тест стабильности</li>
+            </ul>
+            <p>Доставка по СНГ — 2–4 дня.</p>
+            <p style="margin-top: 20px;"><strong>Выбери свою сборку за 2 минуты:</strong></p>
+            <a href="index.html" class="btn" style="margin-top: 20px; background: #ff5555; color: white;">Перейти в каталог</a>
+        </div>
+    </div>
+</main>
+<footer><div class="container">© SporeCore — Рекламная акция действует до 12.05.2025</div></footer>
+</body>
+</html>

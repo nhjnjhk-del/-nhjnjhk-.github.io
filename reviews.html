@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SporeCore — Отзывы клиентов</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #050b0a; font-family: 'Segoe UI', 'Inter', sans-serif; color: #e0f2e9; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 25px; }
+        header { padding: 15px 0; border-bottom: 1px solid #2ecc7133; background: rgba(5,11,10,0.95); backdrop-filter: blur(12px); position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; }
+        main { margin-top: 90px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #bef264, #2ecc71); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { background: none; border: none; color: #cde6dc; font-weight: 500; font-size: 1rem; cursor: pointer; padding: 8px 16px; font-family: inherit; transition: 0.2s; }
+        .dropbtn:hover { color: #2ecc71; }
+        .dropdown-content { display: none; position: absolute; background: #0b1712; min-width: 180px; border-radius: 20px; border: 1px solid #2ecc71; z-index: 1; top: 35px; left: 0; box-shadow: 0 8px 16px rgba(0,0,0,0.5); }
+        .dropdown-content a { color: #e0f2e9; padding: 12px 20px; text-decoration: none; display: block; transition: 0.2s; border-radius: 20px; }
+        .dropdown-content a:hover { background: #1f3a2e; color: #2ecc71; }
+        .dropdown:hover .dropdown-content { display: block; }
+        @media (max-width: 768px) { .dropdown-content { position: static; display: none; background: #0b1712; margin-top: 10px; width: 100%; } .dropdown.active .dropdown-content { display: block; } .dropbtn { width: 100%; text-align: left; } }
+        
+        nav ul { display: flex; gap: 25px; list-style: none; flex-wrap: wrap; align-items: center; }
+        nav ul li a { text-decoration: none; color: #cde6dc; font-weight: 500; transition: 0.2s; }
+        nav ul li a:hover { color: #2ecc71; }
+        
+        .btn-outline { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1.5px solid #2ecc71; color: #2ecc71; padding: 8px 22px; border-radius: 40px; text-decoration: none; transition: 0.2s; cursor: pointer; }
+        .btn-outline:hover { background: rgba(46,204,113,0.1); transform: scale(1.02); }
+        .btn-primary { background: #2ecc71; color: #0a120f; border: none; padding: 10px 24px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-primary:hover { background: #27ae60; transform: scale(1.02); }
+        
+        /* Стили страницы отзывов */
+        .stats-bar { display: flex; flex-wrap: wrap; gap: 30px; background: #0b1712; border-radius: 28px; padding: 25px; margin: 30px 0; border: 1px solid #2ecc7133; justify-content: space-between; align-items: center; }
+        .rating-circle { text-align: center; }
+        .rating-number { font-size: 3.5rem; font-weight: 800; color: #ffc107; }
+        .rating-stars { font-size: 1.2rem; color: #ffc107; margin: 8px 0; }
+        .rating-count { color: #8fbcac; font-size: 0.85rem; }
+        .rating-bars { flex: 2; min-width: 250px; }
+        .rating-bar-item { display: flex; align-items: center; gap: 15px; margin: 10px 0; }
+        .rating-star-label { width: 45px; color: #ffc107; }
+        .rating-bar-bg { flex: 1; height: 10px; background: #1f3a2e; border-radius: 5px; overflow: hidden; }
+        .rating-bar-fill { height: 100%; background: #ffc107; border-radius: 5px; }
+        .rating-percent { width: 45px; color: #8fbcac; font-size: 0.85rem; }
+        
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .filter-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+        .filter-btn { background: #0d1915; border: 1px solid #1f3a2e; padding: 8px 18px; border-radius: 40px; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+        .filter-btn:hover, .filter-btn.active { background: #2ecc71; color: #0a120f; border-color: #2ecc71; }
+        .sort-select { background: #0d1915; border: 1px solid #1f3a2e; padding: 8px 15px; border-radius: 40px; color: #e0f2e9; cursor: pointer; }
+        
+        .reviews-grid { display: flex; flex-direction: column; gap: 25px; margin: 30px 0; }
+        .review-card { background: #0b1712; border-radius: 28px; padding: 25px; border: 1px solid #1f3a2e; transition: 0.3s; }
+        .review-card:hover { border-color: #2ecc71; transform: translateY(-3px); }
+        .review-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .reviewer-info { display: flex; align-items: center; gap: 15px; }
+        .reviewer-avatar { width: 50px; height: 50px; background: linear-gradient(135deg, #0f221a, #07120e); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid #2ecc71; }
+        .reviewer-avatar i { font-size: 1.5rem; color: #2ecc71; }
+        .reviewer-name { font-weight: 600; font-size: 1.1rem; }
+        .review-date { font-size: 0.75rem; color: #8fbcac; margin-top: 4px; }
+        .stars { color: #ffc107; font-size: 1rem; letter-spacing: 2px; }
+        .review-product { font-size: 0.8rem; color: #2ecc71; margin-top: 5px; }
+        .review-text { font-size: 1rem; line-height: 1.5; margin: 15px 0; color: #b7dfce; }
+        .review-helpful { font-size: 0.75rem; color: #8fbcac; display: flex; align-items: center; gap: 15px; margin-top: 10px; }
+        .review-helpful i { cursor: pointer; transition: 0.2s; }
+        .review-helpful i:hover { color: #2ecc71; }
+        
+        .add-review-form { background: #0b1712; border-radius: 28px; padding: 30px; margin: 40px 0; border: 1px solid #2ecc71; display: none; }
+        .add-review-form h3 { color: #2ecc71; margin-bottom: 20px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; background: #1a2a24; border: 1px solid #2ecc71; padding: 12px 15px; border-radius: 20px; color: white; font-family: inherit; }
+        .star-rating { display: flex; gap: 10px; margin-top: 8px; }
+        .star-rating i { font-size: 1.8rem; cursor: pointer; color: #1f3a2e; transition: 0.2s; }
+        .star-rating i:hover, .star-rating i.active { color: #ffc107; }
+        
+        footer { background: #07120e; margin-top: 60px; padding: 40px 0; text-align: center; border-top: 1px solid #1f3a2e; }
+        @media (max-width: 700px) { .stats-bar { flex-direction: column; } .filter-bar { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container header-flex">
+        <div class="logo">SPORECORE</div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li class="dropdown">
+                    <button class="dropbtn">Сборки <i class="fas fa-chevron-down"></i></button>
+                    <div class="dropdown-content">
+                        <a href="gaming.html">Игровые</a>
+                        <a href="exclusive.html">Эксклюзивные</a>
+                        <a href="professional.html">Профессиональные</a>
+                    </div>
+                </li>
+                <li><a href="reviews.html" style="color:#2ecc71;">Отзывы</a></li>
+                <li><a href="promo.html">Акции</a></li>
+                <li><a href="about.html">О компании</a></li>
+                <li><a href="support.html">Поддержка</a></li>
+            </ul>
+        </nav>
+        <a href="order.html" class="btn-outline"><i class="fas fa-microchip"></i> Собрать ПК</a>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <h1 style="margin-top: 20px;">Отзывы <span style="color:#2ecc71;">наших клиентов</span></h1>
+        <p>Реальные люди, реальные эмоции. Более 500 довольных покупателей за 2025 год.</p>
+        
+        <!-- Блок статистики -->
+        <div class="stats-bar" id="statsBar"></div>
+        
+        <!-- Фильтры -->
+        <div class="filter-bar">
+            <div class="filter-buttons" id="filterButtons">
+                <button class="filter-btn active" data-rating="all">Все</button>
+                <button class="filter-btn" data-rating="5">★★★★★ (5)</button>
+                <button class="filter-btn" data-rating="4">★★★★☆ (4)</button>
+                <button class="filter-btn" data-rating="3">★★★☆☆ (3)</button>
+                <button class="filter-btn" data-rating="2">★★☆☆☆ (2)</button>
+                <button class="filter-btn" data-rating="1">★☆☆☆☆ (1)</button>
+            </div>
+            <div>
+                <select id="sortSelect" class="sort-select">
+                    <option value="new">Новые сначала</option>
+                    <option value="old">Старые сначала</option>
+                    <option value="high">Высокая оценка</option>
+                    <option value="low">Низкая оценка</option>
+                </select>
+            </div>
+            <button id="showFormBtn" class="btn-primary"><i class="fas fa-pen"></i> Оставить отзыв</button>
+        </div>
+        
+        <!-- Список отзывов -->
+        <div id="reviewsList" class="reviews-grid"></div>
+        
+        <!-- Форма добавления отзыва -->
+        <div id="addReviewForm" class="add-review-form">
+            <h3><i class="fas fa-star"></i> Оставить отзыв</h3>
+            <div class="form-group">
+                <label>Ваше имя</label>
+                <input type="text" id="reviewName" placeholder="Иван">
+            </div>
+            <div class="form-group">
+                <label>Оценка</label>
+                <div class="star-rating" id="starRating">
+                    <i class="far fa-star" data-star="1"></i>
+                    <i class="far fa-star" data-star="2"></i>
+                    <i class="far fa-star" data-star="3"></i>
+                    <i class="far fa-star" data-star="4"></i>
+                    <i class="far fa-star" data-star="5"></i>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Какой компьютер приобрели?</label>
+                <select id="reviewProduct">
+                    <option value="">Выберите модель</option>
+                    <option>SporeCore Raptor</option>
+                    <option>SporeCore Phantom</option>
+                    <option>SporeCore Venom X</option>
+                    <option>SporeCore Titan</option>
+                    <option>SporeCore Omega</option>
+                    <option>SporeCore Apex</option>
+                    <option>SporeCore Dark Neon</option>
+                    <option>SporeCore Cyber Green</option>
+                    <option>SporeCore RenderMaster</option>
+                    <option>SporeCore AI Station</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ваш отзыв</label>
+                <textarea id="reviewText" rows="4" placeholder="Поделитесь впечатлениями..."></textarea>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button id="submitReviewBtn" class="btn-primary"><i class="fas fa-paper-plane"></i> Отправить</button>
+                <button id="cancelReviewBtn" class="btn-outline">Отмена</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <p>© 2025 SporeCore — Нам важно ваше мнение</p>
+    </div>
+</footer>
+
+<script>
+    // База отзывов (30+ отзывов)
+    let reviews = [
+        { id: 1, name: "Иван", rating: 5, product: "SporeCore Phantom", text: "Долго выбирал между самосбором и готовым ПК. Решил взять у ребят сборку Middle+ на RTX 4070. Заказал в четверг — приехала в субботу. Внутри всё аккуратно стянуто, ничего не болтается. Включил — запустилась с первого раза. Киберпанк на ультрах выдаёт стабильные 100+ FPS. Отдельное спасибо за то, что поставили нормальную термопасту. Буду советовать друзьям!", date: "2025-04-28", helpful: 45 },
+        { id: 2, name: "Екатерина", rating: 5, product: "SporeCore RenderMaster", text: "Заказывала компьютер для видеомонтажа. Ребята подобрали идеальную конфигурацию, дали гарантию 3 года. После сборки прислали фото процесса. Работает тихо и мощно. Даже мои 8K проекты летают. Спасибо SporeCore!", date: "2025-04-25", helpful: 32 },
+        { id: 3, name: "Дмитрий", rating: 5, product: "SporeCore Dark Neon", text: "Брал эксклюзивную сборку Dark Neon. Выглядит как арт-объект. Подсветка настраивается под настроение. Производительность — зверь. Ни одного вылета за месяц. Очень доволен, советую!", date: "2025-04-20", helpful: 28 },
+        { id: 4, name: "Алексей", rating: 4, product: "SporeCore Raptor", text: "Отличный компьютер для начала. В Fortnite 200+ FPS, в Cyberpunk 70-90 на высоких. Единственное — в комплекте не хватило переходников для монитора, но менеджер быстро помог решить вопрос. Рекомендую!", date: "2025-04-18", helpful: 22 },
+        { id: 5, name: "Марина", rating: 5, product: "SporeCore Titan", text: "Муж подарил на день рождения. Это что-то невероятное! Все игры летают на максималках. Дизайн корпуса шикарный, подсветка настраивается под любое настроение. Спасибо команде SporeCore за качество!", date: "2025-04-15", helpful: 19 },
+        { id: 6, name: "Сергей", rating: 5, product: "SporeCore Omega", text: "Компьютер мечты! RTX 4090 + 7800X3D — это просто ракета. В 4K всё идёт на ультрах. Собрали быстро, доставили аккуратно. Теперь жду выхода новых игр, чтобы протестировать по полной. Спасибо!", date: "2025-04-12", helpful: 37 },
+        { id: 7, name: "Ольга", rating: 4, product: "SporeCore Phantom", text: "Покупала сыну для учёбы и игр. Отличный ПК за свои деньги. Сын доволен, все современные игры тянет на высоких. Единственный минус — шумноват под нагрузкой, но для игрового ПК это нормально.", date: "2025-04-10", helpful: 15 },
+        { id: 8, name: "Павел", rating: 5, product: "SporeCore AI Station", text: "Рабочая станция для машинного обучения. RTX 4090 + 128GB ОЗУ — тренирую модели, которые раньше на ноутбуке сутками считались. Теперь за пару часов. Очень доволен, спасибо за консультацию!", date: "2025-04-08", helpful: 24 },
+        { id: 9, name: "Анна", rating: 5, product: "SporeCore Cyber Green", text: "Компьютер не только мощный, но и невероятно красивый! Зелёный металлик вживую выглядит ещё лучше, чем на фото. Кабель-менеджмент идеальный. Спасибо за внимание к деталям!", date: "2025-04-05", helpful: 31 },
+        { id: 10, name: "Владимир", rating: 5, product: "SporeCore Venom X", text: "Брал для стримов. Процессор 7800X3D — имба для игр. Видеокарты хватает за глаза. Никаких лагов, фризов. Отдельный респект за доставку — приехало всё целое, красиво упаковано.", date: "2025-04-03", helpful: 42 },
+        { id: 11, name: "Юрий", rating: 4, product: "SporeCore Raptor", text: "Бюджетный вариант для 1080p. Собрали быстро. Единственное — пришлось самому настраивать Windows, но это мелочи. За свои деньги отличный вариант.", date: "2025-03-30", helpful: 12 },
+        { id: 12, name: "Татьяна", rating: 5, product: "SporeCore Titan", text: "Муж в восторге! Говорит, что такого мощного ПК у него никогда не было. Всё работает плавно, красиво, тихо. Спасибо ребятам за качественную сборку!", date: "2025-03-28", helpful: 18 },
+        { id: 13, name: "Константин", rating: 5, product: "SporeCore Omega", text: "Лучший компьютер, который у меня был. 4090 + 7950X3D — просто зверь. Все игры на максималках в 4К. Сборка аккуратная, провода спрятаны идеально. 10/10!", date: "2025-03-25", helpful: 56 },
+        { id: 14, name: "Елена", rating: 4, product: "SporeCore Phantom", text: "Покупала для работы с графикой. Photoshop и Premiere летают. В игры не играю, но для рабочих задач более чем достаточно. Немного шумноват, но я привыкла.", date: "2025-03-22", helpful: 9 },
+        { id: 15, name: "Максим", rating: 5, product: "SporeCore RenderMaster", text: "Рабочая станция для 3D-моделирования. 128GB ОЗУ и RTX 4080 — Blender летает. Сборка быстрая, качественная. Спасибо за помощь в выборе компонентов!", date: "2025-03-20", helpful: 27 },
+        { id: 16, name: "Наталья", rating: 5, product: "SporeCore Dark Neon", text: "Выбрала из-за дизайна, не пожалела! Компьютер стильно выглядит на столе. Производительность отличная, все программы запускаются мгновенно. Спасибо!", date: "2025-03-18", helpful: 14 },
+        { id: 17, name: "Роман", rating: 3, product: "SporeCore Raptor", text: "В целом неплохо, но ожидал чуть большего. В некоторых играх пришлось снизить настройки до средних. Для бюджетного варианта норм, но лучше доплатить за Phantom.", date: "2025-03-15", helpful: 23 },
+        { id: 18, name: "Олег", rating: 5, product: "SporeCore Apex", text: "Флагманская сборка — эмоции зашкаливают! RTX 5090 ещё не у всех есть, а у меня уже! Игры на максималках в 8К. Спасибо за такой мощный ПК!", date: "2025-03-12", helpful: 67 },
+        { id: 19, name: "Ирина", rating: 5, product: "SporeCore Phantom", text: "Отличный компьютер для всей семьи. Муж играет, дети делают уроки, я работаю. Все довольны. Спасибо за быструю доставку!", date: "2025-03-10", helpful: 11 },
+        { id: 20, name: "Виталий", rating: 4, product: "SporeCore Venom X", text: "Хорошая сборка. Нареканий нет. Всё работает стабильно. Доставка быстрая, упаковка надёжная. Рекомендую.", date: "2025-03-07", helpful: 8 },
+        { id: 21, name: "Кристина", rating: 5, product: "SporeCore Cyber Green", text: "Компьютер просто шикарный! Дизайн привлекает внимание. Все друзья спрашивают, где такой купили. Производительность на высоте. Спасибо!", date: "2025-03-05", helpful: 19 },
+        { id: 22, name: "Андрей", rating: 5, product: "SporeCore Titan", text: "ПК для VR. Все игры в шлеме работают плавно, без лагов. Собрали идеально, провода спрятаны. Очень доволен!", date: "2025-03-02", helpful: 34 },
+        { id: 23, name: "Светлана", rating: 5, product: "SporeCore Omega", text: "Муж долго мечтал о мощном ПК. Собрали быстро, доставили аккуратно. Муж теперь счастлив, днями играет. Спасибо команде SporeCore!", date: "2025-02-28", helpful: 22 },
+        { id: 24, name: "Денис", rating: 5, product: "SporeCore AI Station", text: "Использую для тренировки нейросетей. Производительность отличная, загрузка 100% и температуры в норме. Рекомендую!", date: "2025-02-25", helpful: 41 },
+        { id: 25, name: "Михаил", rating: 5, product: "SporeCore Phantom", text: "Отличное соотношение цена/качество. Все игры на высоких настройках. Доставили быстро. Буду рекомендовать друзьям.", date: "2025-02-22", helpful: 16 },
+        { id: 26, name: "Людмила", rating: 5, product: "SporeCore Raptor", text: "Сыну подарили на 14-летие. В восторге! Играет в Fortnite и Roblox без лагов. Спасибо!", date: "2025-02-20", helpful: 28 },
+        { id: 27, name: "Анатолий", rating: 5, product: "SporeCore Titan", text: "Компьютер для работы и игр. Всё летает. Очень качественная сборка, всё аккуратно. Спасибо мастерам SporeCore!", date: "2025-02-18", helpful: 13 },
+        { id: 28, name: "Валентина", rating: 5, product: "SporeCore Cyber Green", text: "Очень красивый компьютер! Вписался в интерьер. И работает отлично. Спасибо за внимание к деталям!", date: "2025-02-15", helpful: 17 },
+        { id: 29, name: "Николай", rating: 5, product: "SporeCore Omega", text: "Лучший ПК, который я покупал. RTX 4090 — это просто космос. Всё работает идеально. Спасибо SporeCore!", date: "2025-02-12", helpful: 53 },
+        { id: 30, name: "Алина", rating: 5, product: "SporeCore Phantom", text: "Компьютер для стримов и игр. Всё работает отлично. Качество сборки на высоте. Спасибо!", date: "2025-02-10", helpful: 21 }
+    ];
+    
+    let currentFilter = "all";
+    let currentSort = "new";
+    let selectedStar = 0;
+    
+    // Функция для подсчёта статистики
+    function updateStats() {
+        const total = reviews.length;
+        const avgRating = (reviews.reduce((sum, r) => sum + r.rating, 0) / total).toFixed(1);
+        const ratingCounts = { 5:0, 4:0, 3:0, 2:0, 1:0 };
+        reviews.forEach(r => { ratingCounts[r.rating]++; });
+        
+        document.getElementById('statsBar').innerHTML = `
+            <div class="rating-circle">
+                <div class="rating-number">${avgRating}</div>
+                <div class="rating-stars">${'★'.repeat(Math.round(avgRating))}${'☆'.repeat(5-Math.round(avgRating))}</div>
+                <div class="rating-count">${total} отзывов</div>
+            </div>
+            <div class="rating-bars">
+                ${[5,4,3,2,1].map(s => `
+                    <div class="rating-bar-item">
+                        <div class="rating-star-label">${s} ★</div>
+                        <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: ${(ratingCounts[s]/total*100)}%"></div></div>
+                        <div class="rating-percent">${Math.round(ratingCounts[s]/total*100)}%</div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+    
+    // Функция отображения отзывов
+    function displayReviews() {
+        let filtered = [...reviews];
+        if (currentFilter !== "all") {
+            filtered = filtered.filter(r => r.rating === parseInt(currentFilter));
+        }
+        
+        if (currentSort === "new") filtered.sort((a,b) => new Date(b.date) - new Date(a.date));
+        else if (currentSort === "old") filtered.sort((a,b) => new Date(a.date) - new Date(b.date));
+        else if (currentSort === "high") filtered.sort((a,b) => b.rating - a.rating);
+        else if (currentSort === "low") filtered.sort((a,b) => a.rating - b.rating);
+        
+        const container = document.getElementById('reviewsList');
+        container.innerHTML = filtered.map(r => `
+            <div class="review-card" data-id="${r.id}">
+                <div class="review-header">
+                    <div class="reviewer-info">
+                        <div class="reviewer-avatar"><i class="fas fa-user"></i></div>
+                        <div>
+                            <div class="reviewer-name">${r.name}</div>
+                            <div class="review-date">${new Date(r.date).toLocaleDateString('ru-RU')}</div>
+                        </div>
+                    </div>
+                    <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                </div>
+                <div class="review-product"><i class="fas fa-desktop"></i> ${r.product}</div>
+                <div class="review-text">${r.text}</div>
+                <div class="review-helpful">
+                    <span><i class="far fa-thumbs-up" onclick="helpfulClick(${r.id})"></i> Помогло? (${r.helpful})</span>
+                    <span><i class="far fa-flag"></i> Пожаловаться</span>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function helpfulClick(id) {
+        const review = reviews.find(r => r.id === id);
+        if (review) {
+            review.helpful++;
+            updateStats();
+            displayReviews();
+        }
+    }
+    
+    function applyFilters() {
+        displayReviews();
+    }
+    
+    // Инициализация фильтров
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.rating;
+            applyFilters();
+        });
+    });
+    
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        applyFilters();
+    });
+    
+    // Форма добавления отзыва
+    document.getElementById('showFormBtn').addEventListener('click', () => {
+        document.getElementById('addReviewForm').style.display = 'block';
+    });
+    
+    document.getElementById('cancelReviewBtn').addEventListener('click', () => {
+        document.getElementById('addReviewForm').style.display = 'none';
+        document.getElementById('reviewName').value = '';
+        document.getElementById('reviewText').value = '';
+        selectedStar = 0;
+        document.querySelectorAll('#starRating i').forEach(s => {
+            s.className = 'far fa-star';
+        });
+    });
+    
+    // Звёздный рейтинг при добавлении
+    document.querySelectorAll('#starRating i').forEach(star => {
+        star.addEventListener('click', () => {
+            selectedStar = parseInt(star.dataset.star);
+            document.querySelectorAll('#starRating i').forEach((s, idx) => {
+                if (idx < selectedStar) s.className = 'fas fa-star';
+                else s.className = 'far fa-star';
+            });
+        });
+    });
+    
+    document.getElementById('submitReviewBtn').addEventListener('click', () => {
+        const name = document.getElementById('reviewName').value.trim();
+        const product = document.getElementById('reviewProduct').value;
+        const text = document.getElementById('reviewText').value.trim();
+        
+        if (!name || selectedStar === 0 || !product || !text) {
+            alert('Пожалуйста, заполните все поля и выберите оценку');
+            return;
+        }
+        
+        const newReview = {
+            id: reviews.length + 1,
+            name: name,
+            rating: selectedStar,
+            product: product,
+            text: text,
+            date: new Date().toISOString().split('T')[0],
+            helpful: 0
+        };
+        
+        reviews.unshift(newReview);
+        updateStats();
+        applyFilters();
+        
+        document.getElementById('addReviewForm').style.display = 'none';
+        document.getElementById('reviewName').value = '';
+        document.getElementById('reviewText').value = '';
+        document.getElementById('reviewProduct').value = '';
+        selectedStar = 0;
+        document.querySelectorAll('#starRating i').forEach(s => {
+            s.className = 'far fa-star';
+        });
+        
+        alert('Спасибо за ваш отзыв! Он будет опубликован после модерации.');
+    });
+    
+    updateStats();
+    displayReviews();
+</script>
+</body>
+</html>
